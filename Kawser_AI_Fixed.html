@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kawser AI — Voice Assistant</title>
+<style>
+:root{--bg:#050a16;--panel:#0d1930;--line:#1c3b60;--cyan:#42dcff;--blue:#247bff;--muted:#91a8c7;--white:#eff8ff;--green:#35e6a2;--red:#ff657a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;background:radial-gradient(ellipse at 50% 22%,#102c50 0%,#071326 42%,var(--bg) 78%);color:var(--white);font-family:Arial,"Noto Sans Bengali",sans-serif}
+.wrap{width:min(1050px,94%);margin:auto;padding:22px 0}
+header{display:flex;align-items:center;gap:13px;border-bottom:1px solid var(--line);padding-bottom:18px}
+.logo{height:48px;width:48px;border-radius:15px;background:linear-gradient(135deg,#8cf1ff,#247bff);display:grid;place-items:center;color:#041426;font-size:25px;font-weight:900;box-shadow:0 0 25px #168dff55}
+.brand h1{font-size:19px;letter-spacing:1px}.brand p{font-size:12px;color:var(--muted);margin-top:4px}
+.live{margin-left:auto;color:var(--green);font-size:11px;letter-spacing:1px}.live i{display:inline-block;width:8px;height:8px;background:var(--green);border-radius:50%;margin-right:6px;box-shadow:0 0 10px var(--green)}
+main{text-align:center;padding:38px 0 25px}
+.kicker{font-size:11px;color:var(--cyan);letter-spacing:3px;font-weight:bold}
+h2{font-size:clamp(28px,5vw,42px);margin:12px 0}
+.sub{color:var(--muted);font-size:14px;line-height:1.7}
+.visual{height:250px;display:grid;place-items:center;position:relative;margin:12px auto 0}
+.orb{height:145px;width:145px;border-radius:50%;border:1px solid #63dcff;background:radial-gradient(circle at 35% 25%,#245c8d,#0a2040 72%);font-size:48px;cursor:pointer;z-index:2;box-shadow:0 0 40px #078cff55,inset 0 0 25px #00cfff33;transition:.2s}
+.orb:hover{transform:scale(1.04)}
+.ring{position:absolute;width:195px;height:195px;border:1px solid #269fe866;border-radius:50%;animation:spin 15s linear infinite}
+.ring:before,.ring:after{content:"";position:absolute;width:6px;height:6px;background:var(--cyan);border-radius:50%;box-shadow:0 0 12px var(--cyan);top:22px;left:28px}
+.ring:after{top:auto;left:auto;bottom:20px;right:27px}
+.ring.r2{width:235px;height:235px;border-style:dashed;animation-direction:reverse;animation-duration:24s;opacity:.5}
+@keyframes spin{to{transform:rotate(360deg)}}
+.listening .orb{animation:pulse 1s infinite alternate;box-shadow:0 0 70px #00cfffaa}
+.listening .ring{animation-duration:4s;border-color:#42dcff}
+@keyframes pulse{to{transform:scale(1.08)}}
+#status{color:var(--cyan);font-weight:bold;font-size:15px;min-height:22px}
+#heard{color:#b6cce5;margin:8px auto 0;min-height:22px;font-size:13px}
+#answer{color:var(--white);margin:7px auto 0;min-height:25px;max-width:700px;line-height:1.6;padding:0 8px}
+.controls{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:22px auto 0}
+button,select,input{font:inherit;color:var(--white);background:#102642;border:1px solid #285078;border-radius:10px;padding:12px 15px;outline:none}
+button{cursor:pointer;font-weight:bold}button:hover{filter:brightness(1.2)}button:disabled{opacity:.5;cursor:not-allowed}
+.primary{background:linear-gradient(110deg,#1769e8,#06b8dc);border:0}.secondary{background:#102642}
+.entry{display:flex;gap:9px;max-width:510px;margin:13px auto 0}.entry input{flex:1;min-width:0}
+.cards{display:grid;grid-template-columns:1.1fr .9fr;gap:14px;margin-top:32px;text-align:left}
+.card{background:#0b1930dd;border:1px solid var(--line);border-radius:15px;padding:18px;min-width:0}
+.card h3{font-size:14px;margin-bottom:13px}.card h3 span{color:var(--cyan);margin-right:7px}
+.examples{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.example{font-size:12px;padding:10px;background:#142b48;border:1px solid #23476b;border-radius:9px;color:#dcecff;line-height:1.55}
+.example b{display:block;color:var(--cyan);font-size:10px;margin-bottom:3px}
+#history{max-height:230px;overflow:auto}.item{font-size:12px;padding:9px 0;border-bottom:1px solid #1b3553;line-height:1.5;overflow-wrap:anywhere}.item:last-child{border:0}.item b{display:block;color:var(--cyan)}
+.empty{font-size:12px;color:var(--muted)}
+.note{margin:18px auto 0;color:#8ca4c3;font-size:11px;line-height:1.6;max-width:700px}
+footer{text-align:center;color:#657f9f;font-size:11px;padding:20px 0}
+@media(max-width:700px){.cards{grid-template-columns:1fr}.visual{height:225px}.live{font-size:9px}}
+@media(max-width:430px){.examples{grid-template-columns:1fr}.entry{flex-wrap:wrap}.entry input,.entry button{width:100%}.wrap{width:92%}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="logo">K</div>
+  <div class="brand"><h1>KAWSER AI</h1><p>Personal Voice Assistant</p></div>
+  <div class="live"><i></i>SYSTEM READY</div>
+</header>
+
+<main>
+  <div class="kicker">YOUR VOICE · YOUR ASSISTANT</div>
+  <h2>Hello, I'm Kawser AI</h2>
+  <p class="sub">বাংলা অথবা English-এ কথা বলো। কমান্ড বুঝে কাজ করার চেষ্টা করব।</p>
+
+  <div class="visual" id="visual">
+    <div class="ring"></div><div class="ring r2"></div>
+    <button class="orb" id="orb" title="Start listening">🎙️</button>
+  </div>
+  <div id="status" aria-live="polite">Ready to listen · শোনার জন্য প্রস্তুত</div>
+  <div id="heard">তোমার বলা কথা এখানে দেখা যাবে।</div>
+  <div id="answer">Microphone চাপো, তারপর বলো: “YouTube খোলো”</div>
+
+  <div class="controls">
+    <select id="lang" aria-label="Voice language">
+      <option value="bn-BD">বাংলা (Bangladesh)</option>
+      <option value="en-US">English (US)</option>
+  </select>
+    <button class="primary" id="start">🎙 Start Listening</button>
+    <button class="secondary" id="stop">■ Stop</button>
+    <button class="secondary" id="clear">Clear History</button>
+  </div>
+
+  <div class="entry">
+    <input id="command" placeholder="এখানে কমান্ড লিখো / Type a command..." autocomplete="off">
+    <button class="primary" id="send">Send</button>
+  </div>
+
+  <section class="cards">
+    <div class="card">
+      <h3><span>✦</span>কী কী বলতে পারবে / Try commands</h3>
+      <div class="examples">
+        <div class="example"><b>OPEN WEBSITE</b>YouTube খোলো · Open YouTube</div>
+        <div class="example"><b>OPEN WEBSITE</b>গুগল চালু করো · Open Google</div>
+        <div class="example"><b>OPEN WEBSITE</b>ফেসবুক ওপেন করো · Open Facebook</div>
+        <div class="example"><b>OPEN WEBSITE</b>জিমেইল খোলো · Open Gmail</div>
+        <div class="example"><b>YOUTUBE SEARCH</b>ইউটিউবে Python সার্চ করো</div>
+        <div class="example"><b>YOUTUBE SEARCH</b>Search YouTube for JavaScript</div>
+        <div class="example"><b>TIME / DATE</b>এখন কয়টা বাজে · What time is it</div>
+        <div class="example"><b>TIME / DATE</b>আজকের তারিখ বলো · Today's date</div>
+      </div>
+    </div>
+    <div class="card">
+      <h3><span>◷</span>Command History</h3>
+      <div id="history"><p class="empty">এখনো কোনো কমান্ড দেওয়া হয়নি।</p></div>
+    </div>
+  </section>
+  <p class="note">নোট: Voice Recognition-এর জন্য Chrome/Edge, Internet এবং Microphone permission লাগতে পারে। কিছু Browser-এ বাংলা Speech Recognition-এর মান ভিন্ন হতে পারে। Website বর্তমান Tab-এ খুলবে, যাতে popup blocker সমস্যা না করে।</p>
+</main>
+<footer>KAWSER AI © 2026 · HTML + CSS + JavaScript</footer>
+</div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const lang = $("lang"), startBtn = $("start"), stopBtn = $("stop");
+const statusBox = $("status"), heardBox = $("heard"), answerBox = $("answer");
+const visual = $("visual"), historyBox = $("history"), input = $("command");
+
+const sites = {
+  youtube: "https://www.youtube.com",
+  google: "https://www.google.com",
+  facebook: "https://www.facebook.com",
+  gmail: "https://mail.google.com",
+  chatgpt: "https://chatgpt.com",
+  github: "https://github.com"
+};
+
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recognition = null;
+let listening = false;
+let lastCommandTime = 0;
+
+function normalize(s) {
+  return s.toLocaleLowerCase()
+    .replace(/[.,!?।؛:]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+function setStatus(s) { statusBox.textContent = s; }
+
+function addHistory(command, result) {
+  if (historyBox.querySelector(".empty")) historyBox.innerHTML = "";
+  const row = document.createElement("div");
+  row.className = "item";
+  const b = document.createElement("b");
+  b.textContent = "🎙 " + command;
+  const span = document.createElement("span");
+  span.textContent = result;
+  row.append(b, span);
+  historyBox.prepend(row);
+  while (historyBox.children.length > 15) historyBox.lastElementChild.remove();
+}
+
+function speak(text) {
+  if (!("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = lang.value;
+  utter.rate = 0.95;
+  speechSynthesis.speak(utter);
+}
+
+function respond(message, original) {
+  answerBox.textContent = message;
+  setStatus("কাজ সম্পন্ন · Done");
+  if (original) addHistory(original, message);
+  speak(message);
+}
+
+// Use same-tab navigation: more reliable than window.open() from a speech callback.
+function navigate(url) {
+  window.location.assign(url);
+}
+
+function openSite(site, original) {
+  if (!Object.prototype.hasOwnProperty.call(sites, site)) {
+    respond("এই Website তালিকায় নেই।", original);
+    return;
+  }
+  const messages = {
+    youtube: "YouTube খুলছি।",
+    google: "Google খুলছি।",
+    facebook: "Facebook খুলছি।",
+    gmail: "Gmail খুলছি।",
+    chatgpt: "ChatGPT খুলছি।",
+    github: "GitHub খুলছি।"
+  };
+  addHistory(original, messages[site]);
+  setStatus("Opening " + site + "…");
+  // Navigate only after an explicit, recognized command.
+  navigate(sites[site]);
+}
+
+function searchYouTube(query, original) {
+  query = query.trim();
+  if (!query) {
+    respond("কী সার্চ করতে হবে সেটি বলো।", original);
+    return;
+  }
+  const url = "https://www.youtube.com/results?search_query=" + encodeURIComponent(query);
+  addHistory(original, "YouTube-এ সার্চ করছি: " + query);
+  setStatus("Searching YouTube…");
+  navigate(url);
+}
+
+function detectSite(command) {
+  const groups = {
+    youtube: ["youtube", "ইউটিউব", "ইউ টিউব"],
+    google: ["google", "গুগল"],
+    facebook: ["facebook", "ফেসবুক"],
+    gmail: ["gmail", "জিমেইল", "জি মেইল"],
+    chatgpt: ["chatgpt", "চ্যাটজিপিটি", "চ্যাট জিপিটি"],
+    github: ["github", "গিটহাব", "গিট হাব"]
+  };
+  const openWords = [
+    "open", "খোলো", "খুলে দাও", "চালু করো", "ওপেন", "ওপেন করো",
+    "চালু", "দেখাও", "যাও", "লাগাও"
+  ];
+  for (const [site, words] of Object.entries(groups)) {
+    const hasSite = words.some(w => command.includes(w));
+    const hasOpenIntent = openWords.some(w => command.includes(w));
+    // Require both a known site and an opening intention to avoid accidental launches.
+    if (hasSite && hasOpenIntent) return site;
+  }
+  return null;
+}
+
+function extractSearch(command) {
+  const patterns = [
+    /^(?:please )?search youtube for (.+)$/,
+    /^youtube search (.+)$/,
+    /^ইউটিউবে (.+?) সার্চ করো$/,
+    /^ইউটিউবে (.+?) সার্চ দাও$/,
+    /^ইউটিউবে (.+?) খুঁজে দাও$/,
+    /^(.+?) ইউটিউবে সার্চ করো$/,
+    /^(.+?) ইউটিউবে খুঁজে দাও$/
+  ];
+  for (const p of patterns) {
+    const m = command.match(p);
+    if (m && m[1]) return m[1].trim();
+  }
+  return null;
+}
+
+function processCommand(raw) {
+  const now = Date.now();
+  if (now - lastCommandTime < 900) return;
+  lastCommandTime = now;
+
+  const command = normalize(raw);
+  if (!command) return;
+  heardBox.textContent = "তুমি বলেছ: " + raw;
+  setStatus("কমান্ড যাচাই করছি…");
+
+  if (["stop speaking", "চুপ করো", "থামো", "কথা বন্ধ করো"].includes(command)) {
+    if ("speechSynthesis" in window) speechSynthesis.cancel();
+    respond("ঠিক আছে, কথা বলা বন্ধ করলাম।", raw);
+    return;
+  }
+
+  const search = extractSearch(command);
+  if (search) { searchYouTube(search, raw); return; }
+
+  const site = detectSite(command);
+  if (site) { openSite(site, raw); return; }
+
+  if (["what time is it", "time bolo", "সময় বলো", "সময় বলো", "এখন কয়টা বাজে", "এখন কয়টা বাজে", "কয়টা বাজে", "কয়টা বাজে"].includes(command)) {
+    const t = new Intl.DateTimeFormat(lang.value, {hour:"numeric", minute:"2-digit"}).format(new Date());
+    respond(lang.value === "bn-BD" ? "এখন সময় " + t : "The time is " + t, raw);
+    return;
+  }
+
+  if (["what is today's date", "today's date", "আজ কত তারিখ", "তারিখ বলো", "আজকের তারিখ বলো"].includes(command)) {
+    const d = new Intl.DateTimeFormat(lang.value, {dateStyle:"full"}).format(new Date());
+    respond(lang.value === "bn-BD" ? "আজ " + d : "Today's date is " + d, raw);
+    return;
+  }
+
+  if (["hello", "hi", "হ্যালো", "আসসালামু আলাইকুম"].includes(command)) {
+    respond(lang.value === "bn-BD" ? "ওয়ালাইকুম আসসালাম। আমি Kawser AI। কী করতে পারি?" : "Hello! I am Kawser AI. How can I help?", raw);
+    return;
+  }
+
+  respond(lang.value === "bn-BD"
+    ? "কমান্ডটি বুঝতে পারিনি। যেমন বলো: ইউটিউব খোলো অথবা ইউটিউবে Python সার্চ করো।"
+    : "I didn't understand. Try saying Open YouTube or Search YouTube for Python.", raw);
+}
+
+function startListening() {
+  if (!recognition) {
+    setStatus("এই Browser-এ Voice Recognition নেই। Chrome বা Edge ব্যবহার করো।");
+    return;
+  }
+  if (listening) return;
+  try {
+    recognition.lang = lang.value;
+    recognition.start();
+  } catch (e) {
+    setStatus("Microphone চালু করা যাচ্ছে না। একটু পরে চেষ্টা করো।");
+  }
+}
+function stopListening() {
+  if (recognition && listening) recognition.stop();
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  setStatus("বন্ধ করা হয়েছে · Stopped");
+}
+
+if (SpeechRecognition) {
+  recognition = new SpeechRecognition();
+  recognition.continuous = false;
+  recognition.interimResults = false; // Wait for a final phrase, not partial words.
+  recognition.maxAlternatives = 3;
+
+  recognition.onstart = () => {
+    listening = true;
+    visual.classList.add("listening");
+    startBtn.textContent = "Listening…";
+    setStatus("শুনছি… এখন কমান্ড বলো");
+    heardBox.textContent = "মাইক্রোফোন সক্রিয়।";
+  };
+
+  recognition.onresult = event => {
+    // Use the best final recognition result.
+    let transcript = "";
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      if (event.results[i].isFinal) {
+        transcript = event.results[i][0].transcript;
+        break;
+      }
+    }
+    if (transcript.trim()) {
+      input.value = transcript;
+      processCommand(transcript);
+    }
+  };
+
+  recognition.onerror = event => {
+    const errors = {
+      "not-allowed": "Microphone permission Allow করো।",
+      "no-speech": "কোনো কথা শোনা যায়নি। আবার চেষ্টা করো।",
+      "network": "Voice service-এর জন্য Internet connection পরীক্ষা করো।",
+      "audio-capture": "Microphone পাওয়া যাচ্ছে না।"
+    };
+    setStatus(errors[event.error] || "Voice error: " + event.error);
+  };
+
+  recognition.onend = () => {
+    listening = false;
+    visual.classList.remove("listening");
+    startBtn.textContent = "🎙 Start Listening";
+  };
+} else {
+  startBtn.disabled = true;
+  $("orb").disabled = true;
+  setStatus("Voice Recognition সাপোর্ট নেই। Chrome/Edge ব্যবহার করো অথবা Text Command দাও।");
+}
+
+startBtn.addEventListener("click", startListening);
+$("orb").addEventListener("click", startListening);
+stopBtn.addEventListener("click", stopListening);
+$("send").addEventListener("click", () => {
+  const text = input.value.trim();
+  if (text) { processCommand(text); input.value = ""; }
+});
+input.addEventListener("keydown", e => {
+  if (e.key === "Enter") $("send").click();
+});
+$("clear").addEventListener("click", () => {
+  historyBox.innerHTML = '<p class="empty">এখনো কোনো কমান্ড দেওয়া হয়নি।</p>';
+  setStatus("History cleared");
+});
+</script>
+</body>
+</html>
